@@ -4,6 +4,12 @@ Every change to the agent, the runner or a job after its first scored run is lis
 Results from different agent versions or job versions are never compared (the report refuses to mix them).
 A harness change must be justified by a reproducible problem, and every setup is re-run after it.
 
+## 2026-12-10: v2.0.1, T17's results form
+
+| Change | Reason |
+|---|---|
+| T17's blank results form (`tasks/T17-registered-analysis/environment/app/results/RESULTS.md`) is now in the repo, byte-for-byte the file the scored runs used; `.gitignore` now ignores only the top-level `/results/` folder | The old `results/` rule also matched T17's own `results` folder, so v2.0.0 shipped without the form; T17's checks quote that file, so on a fresh clone the job check failed and T17 could not run. Found when scoring a new setup from a fresh checkout. No job, check, scoring rule or published score changes |
+
 ## 2026-11-24: ready to publish
 
 | Change | Reason |

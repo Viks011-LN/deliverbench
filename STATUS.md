@@ -105,6 +105,7 @@ and the owner has reviewed the report. Published on 24 Nov 2026 as v2.0.0 (below
   its cache and before any address, and the privacy guard lets exactly these two files through.
 
 - Published as a fresh single commit of this tree, tagged v2.0.0; the development history stays private.
+- v2.0.1 (10 Dec 2026): adds T17's results form, which v2.0.0 left out by mistake (see docs/CHANGELOG-HARNESS.md); nothing scored changes.
 
 **Next step**
 - None planned. More setups may be run under v2.0 (the same agent, jobs and scoring) and reported beside these.

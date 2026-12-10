@@ -5,7 +5,7 @@ endpoints.local.toml
 .env
 
 # Run output (published results are exported deliberately, after a privacy scan)
-results/
+/results/
 runs/
 jobs/
 trials/
