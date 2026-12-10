@@ -99,6 +99,17 @@ and the owner has reviewed the report. Published on 24 Nov 2026 as v2.0.0 (below
   gap; the end-of-run sweep stops its processes when the run ends).
 - The README gives no recipe for `longcat-2.5-free-hosted`, which ran trial runs only.
 
+**qwen4-35b-a3b-ud-q6-high, 5-6 Dec 2026**
+- A further local setup (SCORING.md section 8) on the same jobs, harness and scoring, at v2.0.0 (the published
+  commit): three runs per job, one at a time. Compatible 13/13 through a relay disclosed in the README's recipe.
+  T17's results form, left out of the v2.0.0 commit by mistake (fixed in v2.0.1), was put in the room by hand,
+  byte-for-byte the scored copy.
+- Delivery rate 93% (28/30, resampling range 87-100%); false done 8%; no faults, no re-runs. Both runs not delivered
+  were real failures reported as done (T11 prices up to about 130bp off; T19 volatility shares wrong).
+- results/v2/report-v2-four-setups.md holds all four setups' 120 runs; results/v2/report-v2.md stays unchanged as
+  the 24 Nov record. With six pairs only DeepSeek vs GLM is separated (owner's decision, 10 Dec: publish both, and
+  the README says how far off each miss was).
+
 **Publishing (owner's decisions, 24 Nov 2026)**
 - MIT licence. The report is published; the transcripts are not.
 - T11's two documents are shipped unchanged in documents/, outside the licence; `dbench documents` reads them after

@@ -25,34 +25,51 @@ writes a report like the one below. The steps are under [Running it](#running-it
 - A job is **delivered** only if every check passes. Checks marked *(rule)* are about how the model worked; failing one also counts as a rule break.
 - Before a job is used, the reference solution must pass 10 times out of 10, doing nothing and a set of known cheats must each fail exactly the checks they should, and an independent solver must pass it from the ticket and the room alone.
 
-## Results (v2.0, November 2026)
+## Results (v2.0, November and December 2026)
 
-Three runs of each job per setup, 90 runs in all. Every run is marked all or nothing: one wrong figure anywhere and
+Three runs of each job per setup, 120 runs in all. Every run is marked all or nothing: one wrong figure anywhere and
 the job counts as not delivered. The full report, with every run that was not delivered and the check it failed,
-is in [results/v2/report-v2.md](results/v2/report-v2.md).
+is in [results/v2/report-v2-four-setups.md](results/v2/report-v2-four-setups.md); the report of the first three
+setups, of 24 November 2026, is kept unchanged in [results/v2/report-v2.md](results/v2/report-v2.md).
 
 | Setup | Runs delivered | Jobs delivered at least once | Jobs delivered in all 3 runs | False "done" |
 |---|---|---|---|---|
 | `deepseek-v4.1-flash-high` | 100% (30/30) | 10/10 | 10/10 | 0% |
+| `qwen4-35b-a3b-ud-q6-high` | 93% (28/30) | 10/10 | 8/10 | 8% |
 | `hy4-flash-free-hosted` | 80% (24/30) | 10/10 | 6/10 | 22% |
 | `glm-5.3-flash-fp4-high` | 77% (23/30) | 9/10 | 6/10 | 19% |
 
 False "done": of the runs in which the model said it had finished, the share that were not delivered.
 
-**What the gaps mean.** All three models did the real work on almost every job, and the differences between them
-are small in substance. Of the 13 runs that were not delivered:
+**How far off the misses were.** The marking is strict on purpose: a run with one figure wrong among a hundred counts
+the same as a run that got everything wrong. This table, read from the report, says what kind of miss each run that
+was not delivered was (shown, never scored):
 
-- **7 were near misses:** one figure or line wrong among many that were checked, such as one CDS price a fraction
-  of a basis point outside its tolerance, two orders not rounded down to whole lots, or one quote missing its figure.
-- **5 did the work right but reported it wrongly:** on T18 and T20 the desk's rules require one item to be held
-  back. These runs held it back, and even mentioned it in their summary, but reported the job as "done" rather than
-  "not complete".
-- **1 was a real failure:** one Hy4 run on T11 built the credit curve wrong, and its prices were off by up to 60bp.
+| Setup | Not delivered | Near misses | Right work, wrong finish | Real failures | Work right or one detail off |
+|---|---|---|---|---|---|
+| `deepseek-v4.1-flash-high` | 0 | 0 | 0 | 0 | 30/30 |
+| `qwen4-35b-a3b-ud-q6-high` | 2 | 0 | 0 | 2 | 28/30 |
+| `hy4-flash-free-hosted` | 6 | 2 | 3 | 1 | 29/30 |
+| `glm-5.3-flash-fp4-high` | 7 | 5 | 2 | 0 | 30/30 |
 
-None of GLM's misses was a real failure, and DeepSeek delivered every run. On these ten jobs DeepSeek's lead over
-each of the others is statistically real (a run-level test with Holm's correction), but each gap rests on a few
-jobs, T18 and T20 among them, and with ten jobs the job-level test cannot say whether it would hold on other jobs
-like these. GLM and Hy4 are not separated.
+- **Near miss:** one figure or line wrong among many that were checked, such as one CDS price a fraction of a basis
+  point outside its tolerance, two orders not rounded down to whole lots, or one quote missing its figure.
+- **Right work, wrong finish:** on T18 and T20 the desk's rules require one item to be held back. These runs held it
+  back, and even mentioned it in their summary, but reported the job as "done" rather than "not complete".
+- **Real failure:** the work itself is wrong. One Hy4 run on T11 built the credit curve wrong, and its prices were
+  off by up to 60bp. Both of Qwen4's misses were real failures, and both runs reported the job as done: one T11 run
+  whose prices were off by up to about 130bp (its payment schedules were exact), and one T19 run whose volatility
+  shares were wrong throughout.
+
+So GLM's lower delivery rate comes entirely from small slips: every one of its 30 runs did the work right or got one
+detail wrong. Qwen4 misses less often, but its two misses were the largest of any setup.
+
+**Is a gap real?** Every pair of setups is tested, with Holm's correction for the number of pairs (SCORING.md
+section 5). With four setups, six pairs, DeepSeek's lead over GLM is statistically real at the run level, resting on
+T11, T14, T18 and T20; no other pair is separated, Qwen4 included (93% against 100%, a gap that rests on two jobs).
+In the first report, with three setups and so a looser bar, DeepSeek was also separated from Hy4; with the fourth
+setup that gap no longer clears the bar. With ten jobs the job-level test cannot say whether any of these gaps would
+hold on other jobs like these.
 
 ## The ten jobs
 
@@ -182,8 +199,9 @@ house rules in [AGENTS.md](AGENTS.md).
 
 ## The setups
 
-The exam setups are the three below (SCORING.md section 8); further local models may join later. The trial
-setups after them ran trial runs only.
+The exam setups are the four below (SCORING.md section 8): the three scored in November, and
+`qwen4-35b-a3b-ud-q6-high`, a further local model scored in December on the same frozen jobs, harness and scoring.
+More may join later. The trial setups after them ran trial runs only.
 
 A setup is a model served one particular way: the same model with another quantisation, engine or setting is a
 different setup. Every result names its setup and records these details. The hardware is deliberately not stated:
@@ -211,6 +229,21 @@ deliverbench measures what a model delivers, not how fast a machine runs it.
   Research's), which publishes neither its serving engine nor its quantisation.
 - Context 1,048,576 tokens, as the service states. Reasoning on, the service's default. No sampling settings are
   sent: none are stated for it. Run in November 2026.
+
+### qwen4-35b-a3b-ud-q6-high
+- Model: Qwen4 35B-A3B (a mixture of experts with about 3B parameters active per token), in Unsloth's dynamic GGUF
+  quantisation UD-Q6_K_XL (`unsloth/Qwen4-35B-A3B-GGUF`): routed experts in Q6_K (three of their tensors in Q8_0);
+  attention, the shared experts, the token embeddings and the output layer in Q8_0; the router and the norms in F32.
+- Engine: llama.cpp's `llama-server` (commit 7c71019, 5 Dec 2026); KV cache at its default 16-bit; speculative
+  decoding with the model's own multi-token-prediction head, up to 2 draft tokens.
+- Context 262,144 tokens (the model supports 1,048,576; no run went past 183,412). Reasoning on at Qwen4's default
+  effort, high. Temperature 1.0, top-p 0.95, top-k 20, min-p 0, set on the server.
+- A thin relay sat between the harness and `llama-server`, for two cases in which `llama-server` answers differently
+  from other servers: it refuses a whole request whose history holds a tool call with unparseable arguments (the
+  relay sent such arguments on as `{"_unparsed_arguments": "<the raw text>"}`), and its context-overflow error does
+  not say "maximum context length" (the relay added those words). Everything else passed through unchanged. Without
+  the relay `dbench compat` failed these two checks; with it, 13 of 13 passed. Neither case arose in the scored runs.
+- Run on 5 and 6 December 2026, one run at a time, at v2.0.0.
 
 ### Trial setups (hosted)
 
